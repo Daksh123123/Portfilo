@@ -1,0 +1,6 @@
+{
+  "name": "Daksh Mathur Portfolio",
+  "description": "Modern, minimalist personal portfolio website for Daksh Mathur showcasing software engineering, interactive gaming tech, and full-stack projects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
