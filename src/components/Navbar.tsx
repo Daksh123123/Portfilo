@@ -1,124 +1,171 @@
 import React, { useState } from 'react';
-import { AccentColor } from '../types';
-import { ACCENT_CONFIGS } from '../utils/themeUtils';
-import { Menu, X, FileText, Sparkles, Terminal, Code2, User, Send, Gamepad2 } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Volume2,
+  VolumeX,
+  FileText,
+  Mail,
+  Palette,
+  Terminal,
+  ChevronDown,
+} from 'lucide-react';
+import { PERSONAL_INFO } from '../data/dakshData';
+import { THEME_ACCENTS } from '../utils/themeUtils';
+import { ThemeAccentKey } from '../types';
+import { lofiPlayer } from '../utils/audioSynth';
 
 interface NavbarProps {
-  accent: AccentColor;
-  setAccent: (accent: AccentColor) => void;
+  currentTheme: ThemeAccentKey;
+  setCurrentTheme: (theme: ThemeAccentKey) => void;
+  isPlayingMusic: boolean;
+  setIsPlayingMusic: (val: boolean) => void;
   onOpenResume: () => void;
-  activeSection: string;
+  onShowToast: (msg: string) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  accent,
-  setAccent,
+  currentTheme,
+  setCurrentTheme,
+  isPlayingMusic,
+  setIsPlayingMusic,
   onOpenResume,
-  activeSection,
+  onShowToast,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [showAccentPicker, setShowAccentPicker] = useState(false);
+  const [themeDropdownOpen, setThemeDropdownOpen] = useState(false);
 
-  const currentAccentConfig = ACCENT_CONFIGS[accent];
+  const activeTheme = THEME_ACCENTS[currentTheme];
 
-  const navLinks = [
-    { name: 'About', href: '#about', icon: User },
-    { name: 'Projects', href: '#projects', icon: Code2 },
-    { name: 'Interactive Demo', href: '#demo-game', icon: Gamepad2 },
-    { name: 'Skills & Bio', href: '#skills', icon: Terminal },
-    { name: 'Contact', href: '#contact', icon: Send },
-  ];
+  const handleToggleMusic = () => {
+    const isNowPlaying = lofiPlayer.toggle();
+    setIsPlayingMusic(isNowPlaying);
+    onShowToast(isNowPlaying ? '🎵 Playing ambient lofi synthesis' : '🔇 Audio paused');
+  };
+
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+    setMobileMenuOpen(false);
+  };
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-md bg-zinc-950/85 border-b border-zinc-800/80 transition-colors duration-300">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-zinc-950/85 backdrop-blur-md border-b border-zinc-800/80 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        {/* Brand Logo / Name */}
-        <a href="#" className="flex items-center gap-3 group">
-          <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-mono font-bold text-lg bg-zinc-900 border border-zinc-700/80 text-zinc-100 group-hover:border-zinc-500 transition-all duration-300 ${currentAccentConfig.glow}`}>
-            DM
-          </div>
-          <div className="flex flex-col">
-            <span className="font-bold tracking-tight text-zinc-100 group-hover:text-white transition-colors flex items-center gap-2">
-              Daksh Mathur
-              <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Available for opportunities" />
-            </span>
-            <span className="text-[11px] font-mono text-zinc-400">
-              Full-Stack & Gaming Tech
-            </span>
-          </div>
-        </a>
+        {/* Left: Brand Identity & Menu */}
+        <div className="flex items-center gap-4">
+          <button
+            id="navbar-menu-toggle"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition-colors"
+            aria-label="Toggle Navigation"
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-1 bg-zinc-900/60 p-1 rounded-full border border-zinc-800/80">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = activeSection === link.name.toLowerCase().replace(/\s+/g, '');
-            return (
-              <a
-                key={link.name}
-                href={link.href}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-200 flex items-center gap-1.5 ${
-                  isActive
-                    ? `bg-zinc-800 text-white shadow-sm border border-zinc-700 ${currentAccentConfig.text}`
-                    : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                {link.name}
-              </a>
-            );
-          })}
-        </nav>
+          <button
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="flex items-center gap-2.5 group text-left"
+          >
+            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center font-mono font-black text-sm text-zinc-100 group-hover:border-zinc-700 transition-all shadow-inner">
+              <span className={activeTheme.text}>D</span>
+              <span>M</span>
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono font-bold text-sm text-white tracking-tight">
+                  daksh.
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              </div>
+              <span className="text-[10px] font-mono text-zinc-500 hidden sm:block">
+                BUILDER & DEV
+              </span>
+            </div>
+          </button>
 
-        {/* Right Controls: Accent Selector & Resume Button */}
-        <div className="flex items-center gap-2.5">
-          {/* Accent Color Indicator & Selector */}
+          {/* Desktop Nav Links */}
+          <nav className="hidden lg:flex items-center gap-5 text-xs font-mono text-zinc-400 ml-4">
+            <button
+              onClick={() => scrollTo('who-am-i')}
+              className="hover:text-zinc-200 transition-colors"
+            >
+              // 01 about
+            </button>
+            <button
+              onClick={() => scrollTo('tech-stack')}
+              className="hover:text-zinc-200 transition-colors"
+            >
+              // 02 stack
+            </button>
+            <button
+              onClick={() => scrollTo('projects')}
+              className="hover:text-zinc-200 transition-colors"
+            >
+              // 03 projects
+            </button>
+            <button
+              onClick={() => scrollTo('robotics')}
+              className="hover:text-zinc-200 transition-colors"
+            >
+              // 04 robotics
+            </button>
+            <button
+              onClick={() => scrollTo('vault')}
+              className="hover:text-zinc-200 transition-colors"
+            >
+              // 08 vault
+            </button>
+          </nav>
+        </div>
+
+        {/* Right Action Bar: Theme Switcher + Music + Resume + Say Hello */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {/* Theme Palette Switcher */}
           <div className="relative">
             <button
-              onClick={() => setShowAccentPicker(!showAccentPicker)}
-              title="Change Accent Theme Color"
-              className="px-2.5 py-1.5 rounded-lg bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 text-zinc-300 text-xs font-mono flex items-center gap-2 transition-all"
+              id="theme-switcher-btn"
+              onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900/90 border border-zinc-800 hover:border-zinc-700 text-xs font-mono text-zinc-300 transition-colors"
+              title="Change Accent Theme"
             >
-              <div
-                className="w-3 h-3 rounded-full shadow-sm"
-                style={{ backgroundColor: currentAccentConfig.hex }}
-              />
-              <span className="hidden sm:inline font-medium text-[11px]">
-                {currentAccentConfig.name}
-              </span>
-              <Sparkles className={`w-3 h-3 ${currentAccentConfig.text}`} />
+              <Palette className={`w-3.5 h-3.5 ${activeTheme.text}`} />
+              <span className="hidden sm:inline text-[11px] capitalize">{activeTheme.name.split(' ')[0]}</span>
+              <ChevronDown className="w-3 h-3 text-zinc-500" />
             </button>
 
-            {/* Accent Picker Dropdown */}
-            {showAccentPicker && (
-              <div className="absolute right-0 mt-2 w-48 rounded-xl bg-zinc-900 border border-zinc-800 shadow-2xl p-2 z-50 space-y-1">
-                <div className="text-[10px] uppercase tracking-wider font-mono text-zinc-500 px-2 py-1">
+            {themeDropdownOpen && (
+              <div className="absolute right-0 mt-2 w-44 rounded-xl bg-zinc-900 border border-zinc-800 p-2 shadow-2xl z-50 space-y-1 font-mono text-xs">
+                <div className="text-[10px] text-zinc-500 uppercase px-2 py-1 tracking-wider">
                   Select Theme Accent
                 </div>
-                {(Object.keys(ACCENT_CONFIGS) as AccentColor[]).map((key) => {
-                  const cfg = ACCENT_CONFIGS[key];
-                  const isSelected = accent === key;
+                {(Object.keys(THEME_ACCENTS) as ThemeAccentKey[]).map((themeKey) => {
+                  const item = THEME_ACCENTS[themeKey];
+                  const isSelected = currentTheme === themeKey;
                   return (
                     <button
-                      key={key}
+                      key={themeKey}
                       onClick={() => {
-                        setAccent(key);
-                        setShowAccentPicker(false);
+                        setCurrentTheme(themeKey);
+                        setThemeDropdownOpen(false);
+                        onShowToast(`Switched theme to ${item.name}`);
                       }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg transition-colors text-left ${
                         isSelected
-                          ? 'bg-zinc-800 text-white'
+                          ? 'bg-zinc-800 text-white font-bold'
                           : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50'
                       }`}
                     >
                       <div className="flex items-center gap-2">
                         <span
-                          className="w-3 h-3 rounded-full"
-                          style={{ backgroundColor: cfg.hex }}
+                          className="w-2.5 h-2.5 rounded-full"
+                          style={{ backgroundColor: item.accentHex }}
                         />
-                        <span>{cfg.name}</span>
+                        <span>{item.name}</span>
                       </div>
-                      {isSelected && <span className="text-[10px] text-zinc-400">Active</span>}
+                      {isSelected && <span className="text-[10px] text-zinc-400">✓</span>}
                     </button>
                   );
                 })}
@@ -126,55 +173,117 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          {/* Resume Modal Trigger */}
+          {/* Music Lofi Toggle */}
           <button
-            onClick={onOpenResume}
-            className={`hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-950 transition-all shadow-md hover:brightness-110 ${currentAccentConfig.bg}`}
+            id="navbar-music-toggle"
+            onClick={handleToggleMusic}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono border transition-all ${
+              isPlayingMusic
+                ? 'bg-emerald-950/60 border-emerald-500/50 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
+                : 'bg-zinc-900/90 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700'
+            }`}
+            title="Toggle Ambient Lofi Music"
           >
-            <FileText className="w-3.5 h-3.5" />
-            Resume
+            {isPlayingMusic ? (
+              <Volume2 className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 text-zinc-400" />
+            )}
+            <span className="hidden sm:inline">MUSIC</span>
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                isPlayingMusic ? 'bg-emerald-400 animate-ping' : 'bg-zinc-600'
+              }`}
+            />
           </button>
 
-          {/* Mobile Menu Button */}
+          {/* Resume Modal Trigger */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white"
-            aria-label="Toggle Navigation Menu"
+            id="navbar-resume-btn"
+            onClick={onOpenResume}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900/90 border border-zinc-800 hover:border-zinc-700 text-xs font-mono text-zinc-300 hover:text-white transition-colors"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            <FileText className="w-3.5 h-3.5 text-zinc-400" />
+            <span>RESUME</span>
+          </button>
+
+          {/* SAY HELLO Contact Button */}
+          <button
+            id="navbar-say-hello-btn"
+            onClick={() => scrollTo('contact')}
+            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r ${activeTheme.primary} text-zinc-950 font-mono text-xs font-bold tracking-wider shadow-lg shadow-black/40 hover:opacity-95 transition-all active:scale-95 uppercase`}
+          >
+            <span>SAY HELLO</span>
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-zinc-950/95 border-b border-zinc-800 px-4 pt-3 pb-6 space-y-2">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            return (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-zinc-900 border border-transparent hover:border-zinc-800 transition-all"
-              >
-                <Icon className={`w-4 h-4 ${currentAccentConfig.text}`} />
-                {link.name}
-              </a>
-            );
-          })}
-          <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
-            <button
-              onClick={() => {
-                onOpenResume();
-                setMobileMenuOpen(false);
-              }}
-              className={`w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-950 ${currentAccentConfig.bg}`}
-            >
-              <FileText className="w-4 h-4" />
-              View & Download Resume
-            </button>
-          </div>
+        <div className="md:hidden bg-zinc-950/95 border-b border-zinc-800 px-4 py-4 space-y-2 font-mono text-xs text-zinc-300">
+          <button
+            onClick={() => scrollTo('who-am-i')}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800"
+          >
+            01 // WHO AM I
+          </button>
+          <button
+            onClick={() => scrollTo('tech-stack')}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800"
+          >
+            02 // TECH I'VE TOUCHED
+          </button>
+          <button
+            onClick={() => scrollTo('projects')}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800"
+          >
+            03 // PROJECTS
+          </button>
+          <button
+            onClick={() => scrollTo('robotics')}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800"
+          >
+            04 // HARDWARE & ROBOTICS
+          </button>
+          <button
+            onClick={() => scrollTo('learning')}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800"
+          >
+            05 // CURRENTLY LEARNING
+          </button>
+          <button
+            onClick={() => scrollTo('music')}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800"
+          >
+            06 // MUSIC & RHYTHM
+          </button>
+          <button
+            onClick={() => scrollTo('ai-explorer')}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800"
+          >
+            07 // AI EXPLORER
+          </button>
+          <button
+            onClick={() => scrollTo('vault')}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800"
+          >
+            08 // THE VAULT
+          </button>
+          <button
+            onClick={() => {
+              onOpenResume();
+              setMobileMenuOpen(false);
+            }}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800 text-cyan-400"
+          >
+            📄 VIEW RESUME MODAL
+          </button>
+          <button
+            onClick={() => scrollTo('contact')}
+            className="block w-full text-left px-3 py-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800 text-yellow-400"
+          >
+            09 // SAY HELLO
+          </button>
         </div>
       )}
     </header>

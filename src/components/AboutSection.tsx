@@ -1,210 +1,163 @@
 import React, { useState } from 'react';
-import { AccentColor } from '../types';
-import { ACCENT_CONFIGS } from '../utils/themeUtils';
-import { PERSONAL_INFO, TERMINAL_COMMANDS } from '../data/portfolioData';
-import { Code2, Gamepad2, Cpu, Terminal as TerminalIcon, Sparkles, Check, Send, User } from 'lucide-react';
+import { Copy, Check, Terminal, Sparkles, User, Mail, Calendar, Compass, Activity } from 'lucide-react';
+import { PERSONAL_INFO, CORE_STRENGTHS } from '../data/dakshData';
+import { THEME_ACCENTS } from '../utils/themeUtils';
+import { ThemeAccentKey } from '../types';
 
 interface AboutSectionProps {
-  accent: AccentColor;
-  onCopyEmail: () => void;
+  currentTheme: ThemeAccentKey;
+  onShowToast: (msg: string) => void;
 }
 
-export const AboutSection: React.FC<AboutSectionProps> = ({ accent, onCopyEmail }) => {
-  const currentAccent = ACCENT_CONFIGS[accent];
+export const AboutSection: React.FC<AboutSectionProps> = ({
+  currentTheme,
+  onShowToast,
+}) => {
+  const [copied, setCopied] = useState(false);
+  const activeTheme = THEME_ACCENTS[currentTheme];
 
-  // Interactive Terminal State
-  const [terminalInput, setTerminalInput] = useState('');
-  const [terminalLogs, setTerminalLogs] = useState<
-    { command: string; output: string | string[] }[]
-  >([
-    {
-      command: 'welcome',
-      output: [
-        'Daksh Mathur Interactive Terminal v1.0.0',
-        'Type "help" to list available commands or click the shortcut chips below.',
-      ],
-    },
-  ]);
-
-  const handleRunCommand = (cmdStr: string) => {
-    const trimmed = cmdStr.trim().toLowerCase();
-    if (!trimmed) return;
-
-    if (trimmed === 'clear') {
-      setTerminalLogs([]);
-      setTerminalInput('');
-      return;
-    }
-
-    const found = TERMINAL_COMMANDS.find((c) => c.command.toLowerCase() === trimmed);
-    const output = found
-      ? found.output
-      : `Command not found: "${trimmed}". Type "help" for a list of commands.`;
-
-    setTerminalLogs((prev) => [...prev, { command: trimmed, output }]);
-    setTerminalInput('');
-  };
-
-  const focusIconsMap: Record<string, React.ReactNode> = {
-    Code2: <Code2 className={`w-5 h-5 ${currentAccent.text}`} />,
-    Gamepad2: <Gamepad2 className={`w-5 h-5 ${currentAccent.text}`} />,
-    Cpu: <Cpu className={`w-5 h-5 ${currentAccent.text}`} />,
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText(PERSONAL_INFO.email);
+    setCopied(true);
+    onShowToast(`Copied ${PERSONAL_INFO.email} to clipboard!`);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <section id="about" className="py-20 bg-zinc-950 border-t border-zinc-900/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+    <section id="who-am-i" className="py-20 sm:py-24 bg-zinc-950 border-t border-zinc-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">
-            <User className={`w-3.5 h-3.5 ${currentAccent.text}`} />
-            <span>01 // ABOUT DAKSH MATHUR</span>
+        <div className="space-y-2 mb-12">
+          <div className="text-xs font-mono text-cyan-400 tracking-wider uppercase flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+            <span>01 — WHO AM I</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Driven by Technical Curiosity & High-FPS Engineering
+          <h2 className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+            the basics,
+            <br />
+            <span className="text-yellow-400">no fluff.</span>
           </h2>
-          <p className="text-zinc-400 max-w-2xl text-base">
-            Exploring the fusion of full-stack web software, real-time graphics rendering, and developer tooling.
-          </p>
         </div>
 
-        {/* Top Grid: Bio Story + Core Pillars */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Biography Column */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="p-6 sm:p-8 rounded-2xl bg-zinc-900/50 border border-zinc-800 space-y-4">
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                <Sparkles className={`w-5 h-5 ${currentAccent.text}`} />
-                Background & Engineering Philosophy
-              </h3>
-              <div className="text-zinc-300 text-sm sm:text-base leading-relaxed space-y-4 whitespace-pre-line font-normal">
-                {PERSONAL_INFO.aboutStory}
+        {/* 2-Column Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Key Stats Card */}
+          <div className="lg:col-span-5 p-6 sm:p-7 rounded-2xl bg-zinc-900/40 border border-zinc-800/80 backdrop-blur-sm space-y-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-zinc-800/80 pb-4">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-lg bg-zinc-800 text-zinc-300">
+                  <User className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-mono text-sm font-bold text-white">daksh_specs.json</h3>
+                  <p className="font-mono text-[10px] text-zinc-500">Core Identity</p>
+                </div>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 font-mono text-[11px]">
+                ONLINE
+              </span>
+            </div>
+
+            <div className="space-y-4 font-mono text-xs">
+              {/* Name */}
+              <div className="flex items-center justify-between border-b border-zinc-800/60 pb-3">
+                <span className="text-zinc-500 uppercase tracking-wider flex items-center gap-1.5">
+                  NAME
+                </span>
+                <span className="text-zinc-100 font-semibold">{PERSONAL_INFO.name}</span>
               </div>
 
-              {/* Quick Stat Highlights */}
-              <div className="pt-4 border-t border-zinc-800 grid grid-cols-2 sm:grid-cols-3 gap-4 font-mono">
-                <div>
-                  <div className="text-xs text-zinc-500 uppercase">Primary Stack</div>
-                  <div className="text-sm font-semibold text-zinc-200">React & TypeScript</div>
-                </div>
-                <div>
-                  <div className="text-xs text-zinc-500 uppercase">Backend API</div>
-                  <div className="text-sm font-semibold text-zinc-200">Node.js & Express</div>
-                </div>
-                <div>
-                  <div className="text-xs text-zinc-500 uppercase">Special Interest</div>
-                  <div className="text-sm font-semibold text-zinc-200">WebGL & Canvas Game Dev</div>
-                </div>
+              {/* Email */}
+              <div className="flex items-center justify-between border-b border-zinc-800/60 pb-3 gap-2">
+                <span className="text-zinc-500 uppercase tracking-wider flex items-center gap-1.5">
+                  EMAIL
+                </span>
+                <button
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-1.5 text-cyan-400 hover:text-cyan-300 transition-colors text-right truncate group"
+                  title="Click to copy email"
+                >
+                  <span className="truncate">{PERSONAL_INFO.email}</span>
+                  {copied ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 flex-shrink-0" />
+                  )}
+                </button>
+              </div>
+
+              {/* Date of Birth */}
+              <div className="flex items-center justify-between border-b border-zinc-800/60 pb-3">
+                <span className="text-zinc-500 uppercase tracking-wider flex items-center gap-1.5">
+                  BORN
+                </span>
+                <span className="text-amber-300 font-semibold">{PERSONAL_INFO.born}</span>
+              </div>
+
+              {/* Focus */}
+              <div className="flex items-center justify-between border-b border-zinc-800/60 pb-3">
+                <span className="text-zinc-500 uppercase tracking-wider flex items-center gap-1.5">
+                  FOCUS
+                </span>
+                <span className="text-zinc-200">{PERSONAL_INFO.focus}</span>
+              </div>
+
+              {/* Status */}
+              <div className="flex items-center justify-between border-b border-zinc-800/60 pb-3">
+                <span className="text-zinc-500 uppercase tracking-wider flex items-center gap-1.5">
+                  STATUS
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span>{PERSONAL_INFO.status}</span>
+                </span>
+              </div>
+
+              {/* Quick Info */}
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-zinc-600">// QUICK_INFO</span>
+                <span className="text-zinc-400 uppercase tracking-wider">{PERSONAL_INFO.quickInfo}</span>
               </div>
             </div>
 
-            {/* Core Focus Area Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {PERSONAL_INFO.focusAreas.map((area) => (
+            {/* Bio summary note */}
+            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/60 font-mono text-[11px] text-zinc-400 leading-relaxed">
+              {PERSONAL_INFO.bio}
+            </div>
+          </div>
+
+          {/* Right Column: Core Strengths (.txt terminal card) */}
+          <div className="lg:col-span-7 p-6 sm:p-7 rounded-2xl bg-zinc-900/30 border border-zinc-800/80 backdrop-blur-sm space-y-4 shadow-xl">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3 font-mono text-xs">
+              <div className="flex items-center gap-2">
+                <Terminal className="w-4 h-4 text-yellow-400" />
+                <span className="text-yellow-400 font-semibold">// core_strengths.txt</span>
+              </div>
+              <span className="text-zinc-500">4 items loaded</span>
+            </div>
+
+            {/* List of items */}
+            <div className="space-y-3 pt-1">
+              {CORE_STRENGTHS.map((item, idx) => (
                 <div
-                  key={area.title}
-                  className="p-5 rounded-xl bg-zinc-900/80 border border-zinc-800 hover:border-zinc-700 transition-all space-y-2 group"
+                  key={idx}
+                  className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800/60 hover:border-zinc-700 hover:bg-zinc-900/80 transition-all text-xs group"
                 >
-                  <div className="p-2 w-fit rounded-lg bg-zinc-800 border border-zinc-700">
-                    {focusIconsMap[area.icon] || <Code2 className="w-5 h-5" />}
+                  <div className="font-semibold text-zinc-100 flex items-center gap-2 mb-1 group-hover:text-white">
+                    <span className="text-base leading-none">{item.icon}</span>
+                    <span className="font-bold">{item.title}:</span>
                   </div>
-                  <h4 className="text-sm font-bold text-white group-hover:text-zinc-100">
-                    {area.title}
-                  </h4>
-                  <p className="text-xs text-zinc-400 leading-relaxed">
-                    {area.desc}
+                  <p className="text-zinc-400 leading-relaxed pl-6 group-hover:text-zinc-300">
+                    {item.description}
                   </p>
                 </div>
               ))}
             </div>
-          </div>
 
-          {/* Interactive Terminal / CLI Widget Column */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className={`rounded-2xl bg-zinc-950 border border-zinc-800 shadow-2xl overflow-hidden ${currentAccent.glow}`}>
-              {/* Terminal Title Bar */}
-              <div className="bg-zinc-900 px-4 py-3 flex items-center justify-between border-b border-zinc-800">
-                <div className="flex items-center gap-2">
-                  <TerminalIcon className={`w-4 h-4 ${currentAccent.text}`} />
-                  <span className="text-xs font-mono font-bold text-zinc-300">
-                    daksh-cli ~ terminal
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-mono text-zinc-500">interactive</span>
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                </div>
-              </div>
-
-              {/* Terminal Logs View */}
-              <div className="p-4 h-72 overflow-y-auto font-mono text-xs text-zinc-300 space-y-3 bg-zinc-950/90 scrollbar-thin scrollbar-thumb-zinc-800">
-                {terminalLogs.map((log, idx) => (
-                  <div key={idx} className="space-y-1">
-                    {log.command !== 'welcome' && (
-                      <div className="flex items-center gap-2 text-zinc-400">
-                        <span className={currentAccent.text}>guest@daksh-mathur:~$</span>
-                        <span className="text-white font-semibold">{log.command}</span>
-                      </div>
-                    )}
-                    {Array.isArray(log.output) ? (
-                      log.output.map((line, lIdx) => (
-                        <div key={lIdx} className="text-zinc-300 pl-2 border-l border-zinc-800/80">
-                          {line}
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-zinc-300 pl-2 border-l border-zinc-800/80">
-                        {log.output}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              {/* Command Input Form */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleRunCommand(terminalInput);
-                }}
-                className="p-3 bg-zinc-900 border-t border-zinc-800 flex items-center gap-2"
-              >
-                <span className={`text-xs font-mono ${currentAccent.text}`}>$</span>
-                <input
-                  type="text"
-                  value={terminalInput}
-                  onChange={(e) => setTerminalInput(e.target.value)}
-                  placeholder="Type command ('help', 'skills', 'about')..."
-                  className="w-full bg-transparent text-xs font-mono text-white focus:outline-none placeholder-zinc-500"
-                />
-                <button
-                  type="submit"
-                  className={`p-1.5 rounded-lg text-zinc-950 font-bold text-xs ${currentAccent.bg} hover:brightness-110`}
-                  title="Run Command"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                </button>
-              </form>
-            </div>
-
-            {/* Command Shortcuts Bar */}
-            <div className="space-y-2">
-              <div className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider">
-                Click shortcut commands:
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {['help', 'about', 'skills', 'projects', 'contact', 'sudo hire', 'clear'].map(
-                  (cmd) => (
-                    <button
-                      key={cmd}
-                      onClick={() => handleRunCommand(cmd)}
-                      className="px-2.5 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-xs font-mono text-zinc-300 transition-colors"
-                    >
-                      {cmd}
-                    </button>
-                  )
-                )}
-              </div>
+            <div className="pt-2 flex items-center justify-between text-[11px] font-mono text-zinc-500">
+              <span>// continuous feedback loops</span>
+              <span className="text-zinc-400">Rapid Adaptation Protocol</span>
             </div>
           </div>
         </div>

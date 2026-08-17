@@ -1,66 +1,54 @@
-import { AccentColor } from '../types';
+import { ThemeAccent, ThemeAccentKey } from '../types';
 
-export const ACCENT_CONFIGS: Record<
-  AccentColor,
-  {
-    name: string;
-    text: string;
-    bg: string;
-    bgHover: string;
-    border: string;
-    glow: string;
-    badgeBg: string;
-    badgeText: string;
-    gradientFrom: string;
-    hex: string;
-  }
-> = {
+export const THEME_ACCENTS: Record<ThemeAccentKey, ThemeAccent> = {
   cyan: {
-    name: 'Electric Cyan',
+    name: 'Hyper Cyan',
+    key: 'cyan',
+    primary: 'from-cyan-500 to-blue-500',
     text: 'text-cyan-400',
-    bg: 'bg-cyan-500',
-    bgHover: 'hover:bg-cyan-400',
-    border: 'border-cyan-500/30',
-    glow: 'shadow-cyan-500/20',
-    badgeBg: 'bg-cyan-500/10',
-    badgeText: 'text-cyan-300',
-    gradientFrom: 'from-cyan-500',
-    hex: '#06b6d4',
+    border: 'border-cyan-500/40',
+    bgGlow: 'bg-cyan-500/10',
+    badgeBg: 'bg-cyan-950/60 border-cyan-500/30 text-cyan-300',
+    accentHex: '#06b6d4',
   },
   emerald: {
-    name: 'Neon Emerald',
+    name: 'Cyber Emerald',
+    key: 'emerald',
+    primary: 'from-emerald-500 to-teal-500',
     text: 'text-emerald-400',
-    bg: 'bg-emerald-500',
-    bgHover: 'hover:bg-emerald-400',
-    border: 'border-emerald-500/30',
-    glow: 'shadow-emerald-500/20',
-    badgeBg: 'bg-emerald-500/10',
-    badgeText: 'text-emerald-300',
-    gradientFrom: 'from-emerald-500',
-    hex: '#10b981',
+    border: 'border-emerald-500/40',
+    bgGlow: 'bg-emerald-500/10',
+    badgeBg: 'bg-emerald-950/60 border-emerald-500/30 text-emerald-300',
+    accentHex: '#10b981',
   },
   violet: {
-    name: 'Cyber Violet',
-    text: 'text-violet-400',
-    bg: 'bg-violet-500',
-    bgHover: 'hover:bg-violet-400',
-    border: 'border-violet-500/30',
-    glow: 'shadow-violet-500/20',
-    badgeBg: 'bg-violet-500/10',
-    badgeText: 'text-violet-300',
-    gradientFrom: 'from-violet-500',
-    hex: '#8b5cf6',
+    name: 'Quantum Violet',
+    key: 'violet',
+    primary: 'from-purple-500 to-indigo-500',
+    text: 'text-purple-400',
+    border: 'border-purple-500/40',
+    bgGlow: 'bg-purple-500/10',
+    badgeBg: 'bg-purple-950/60 border-purple-500/30 text-purple-300',
+    accentHex: '#a855f7',
   },
   amber: {
-    name: 'Solar Amber',
+    name: 'Amber Gold',
+    key: 'amber',
+    primary: 'from-amber-500 to-yellow-500',
     text: 'text-amber-400',
-    bg: 'bg-amber-500',
-    bgHover: 'hover:bg-amber-400',
-    border: 'border-amber-500/30',
-    glow: 'shadow-amber-500/20',
-    badgeBg: 'bg-amber-500/10',
-    badgeText: 'text-amber-300',
-    gradientFrom: 'from-amber-500',
-    hex: '#f59e0b',
+    border: 'border-amber-500/40',
+    bgGlow: 'bg-amber-500/10',
+    badgeBg: 'bg-amber-950/60 border-amber-500/30 text-amber-300',
+    accentHex: '#f59e0b',
+  },
+  rose: {
+    name: 'Rose Neon',
+    key: 'rose',
+    primary: 'from-rose-500 to-pink-500',
+    text: 'text-rose-400',
+    border: 'border-rose-500/40',
+    bgGlow: 'bg-rose-500/10',
+    badgeBg: 'bg-rose-950/60 border-rose-500/30 text-rose-300',
+    accentHex: '#f43f5e',
   },
 };

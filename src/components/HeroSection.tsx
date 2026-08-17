@@ -1,348 +1,415 @@
-import React, { useEffect, useRef } from 'react';
-import { AccentColor } from '../types';
-import { ACCENT_CONFIGS } from '../utils/themeUtils';
-import { PERSONAL_INFO } from '../data/portfolioData';
+import React, { useState } from 'react';
 import {
-  Github,
-  Linkedin,
-  Twitter,
-  Mail,
   ArrowDown,
+  Terminal as TerminalIcon,
+  Play,
+  Copy,
+  Check,
   Sparkles,
-  Gamepad2,
+  Cpu,
+  Bot,
+  ExternalLink,
   Code2,
-  Terminal,
-  FileText,
-  ChevronRight,
 } from 'lucide-react';
+import { PERSONAL_INFO } from '../data/dakshData';
+import { THEME_ACCENTS } from '../utils/themeUtils';
+import { ThemeAccentKey } from '../types';
+import { lofiPlayer } from '../utils/audioSynth';
 
 interface HeroSectionProps {
-  accent: AccentColor;
+  currentTheme: ThemeAccentKey;
+  isPlayingMusic: boolean;
+  setIsPlayingMusic: (val: boolean) => void;
   onOpenResume: () => void;
-  onCopyEmail: () => void;
+  onShowToast: (msg: string) => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
-  accent,
+  currentTheme,
+  isPlayingMusic,
+  setIsPlayingMusic,
   onOpenResume,
-  onCopyEmail,
+  onShowToast,
 }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const currentAccent = ACCENT_CONFIGS[accent];
+  const [activeTab, setActiveTab] = useState<'profile' | 'interactive' | 'stats'>('profile');
+  const [commandInput, setCommandInput] = useState('');
+  const [commandLogs, setCommandLogs] = useState<string[]>([
+    '⚡ Initializing Daksh Mathur environment...',
+    '✓ Loaded 11 projects & 4 tech modules.',
+    '✓ ESP32 WebSocket bridge active.',
+    'Type "help" or click presets to run commands.',
+  ]);
 
-  // Interactive Particle Constellation Canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  const activeTheme = THEME_ACCENTS[currentTheme];
 
-    let animationFrameId: number;
-    let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
-    let height = (canvas.height = canvas.parentElement?.clientHeight || 600);
+  const handleRunCommand = (cmd: string) => {
+    const trimmed = cmd.trim().toLowerCase();
+    const newLogs = [...commandLogs, `$ daksh.${trimmed || 'run()'}`];
 
-    const handleResize = () => {
-      if (!canvas || !canvas.parentElement) return;
-      width = canvas.width = canvas.parentElement.clientWidth;
-      height = canvas.height = canvas.parentElement.clientHeight;
-    };
-
-    window.addEventListener('resize', handleResize);
-
-    // Particle nodes
-    const particleCount = Math.min(Math.floor(width / 22), 65);
-    const particles: {
-      x: number;
-      y: number;
-      vx: number;
-      vy: number;
-      radius: number;
-      alpha: number;
-    }[] = [];
-
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.7,
-        vy: (Math.random() - 0.5) * 0.7,
-        radius: Math.random() * 2 + 1,
-        alpha: Math.random() * 0.5 + 0.3,
-      });
+    if (trimmed === 'help') {
+      newLogs.push(
+        'Available commands:',
+        '  - daksh.getStack()      : List active frameworks & tools',
+        '  - daksh.getProjects()   : List all 11 built projects',
+        '  - daksh.playMusic()     : Toggle ambient lofi audio',
+        '  - daksh.contact()       : Copy email address',
+        '  - clear                 : Clear terminal output'
+      );
+    } else if (trimmed === 'getstack()' || trimmed === 'daksh.getstack()') {
+      newLogs.push('→ React, Next.js, TypeScript, Tailwind, Python, Claude AI, ESP32 Robotics');
+    } else if (trimmed === 'getprojects()' || trimmed === 'daksh.getprojects()') {
+      newLogs.push('→ 11 Production Projects: Car Capital, Cafe Uno, KOA Kitchen, CraftX, BuildQuest...');
+    } else if (trimmed === 'playmusic()' || trimmed === 'daksh.playmusic()') {
+      const playing = lofiPlayer.toggle();
+      setIsPlayingMusic(playing);
+      newLogs.push(playing ? '→ 🎵 Ambient Lofi synthesizer started.' : '→ 🔇 Audio playback stopped.');
+      onShowToast(playing ? '🎵 Playing ambient lofi synthesis' : '🔇 Audio paused');
+    } else if (trimmed === 'contact()' || trimmed === 'daksh.contact()') {
+      navigator.clipboard.writeText(PERSONAL_INFO.email);
+      newLogs.push(`→ Email copied to clipboard: ${PERSONAL_INFO.email}`);
+      onShowToast('Copied email to clipboard!');
+    } else if (trimmed === 'clear') {
+      setCommandLogs(['$ terminal cleared']);
+      setCommandInput('');
+      return;
+    } else {
+      newLogs.push(`→ Command not recognized: "${trimmed}". Type "help" for options.`);
     }
 
-    let mouseX = width / 2;
-    let mouseY = height / 2;
+    setCommandLogs(newLogs.slice(-8));
+    setCommandInput('');
+  };
 
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mouseX = e.clientX - rect.left;
-      mouseY = e.clientY - rect.top;
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      // Draw connecting lines
-      for (let i = 0; i < particles.length; i++) {
-        const p1 = particles[i];
-        p1.x += p1.vx;
-        p1.y += p1.vy;
-
-        if (p1.x < 0 || p1.x > width) p1.vx *= -1;
-        if (p1.y < 0 || p1.y > height) p1.vy *= -1;
-
-        // Draw particle
-        ctx.beginPath();
-        ctx.arc(p1.x, p1.y, p1.radius, 0, Math.PI * 2);
-        ctx.fillStyle = currentAccent.hex;
-        ctx.globalAlpha = p1.alpha * 0.8;
-        ctx.fill();
-
-        // Connect particles near each other
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
-          const dx = p1.x - p2.x;
-          const dy = p1.y - p2.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < 110) {
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = currentAccent.hex;
-            ctx.globalAlpha = (1 - dist / 110) * 0.25;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
-        }
-
-        // Connect to cursor
-        const mdx = p1.x - mouseX;
-        const mdy = p1.y - mouseY;
-        const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
-        if (mdist < 150) {
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(mouseX, mouseY);
-          ctx.strokeStyle = currentAccent.hex;
-          ctx.globalAlpha = (1 - mdist / 150) * 0.4;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-      }
-
-      ctx.globalAlpha = 1;
-      animationFrameId = requestAnimationFrame(render);
-    };
-
-    render();
-
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, [accent]);
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
-    <section className="relative overflow-hidden min-h-[calc(100vh-4rem)] flex items-center justify-center pt-10 pb-16 bg-zinc-950">
-      {/* Background Interactive Particle Canvas */}
-      <div className="absolute inset-0 pointer-events-none opacity-40">
-        <canvas ref={canvasRef} className="w-full h-full" />
+    <section className="relative min-h-[92vh] pt-24 pb-16 flex flex-col justify-between overflow-hidden bg-zinc-950">
+      {/* Background Graphic & Ambient Glow */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {/* Subtle Cyber Grid */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#27272a15_1px,transparent_1px),linear-gradient(to_bottom,#27272a15_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_40%,#000_70%,transparent_100%)]" />
+
+        {/* Ambient Gradient Orbs matching active theme */}
+        <div
+          className={`absolute top-20 left-10 w-[30rem] h-[30rem] ${activeTheme.bgGlow} rounded-full blur-3xl transition-colors duration-700 pointer-events-none`}
+        />
+        <div className="absolute top-1/3 right-10 w-[26rem] h-[26rem] bg-rose-500/10 rounded-full blur-3xl pointer-events-none" />
       </div>
 
-      {/* Subtle Background Glow Spheres */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-gradient-to-tr from-cyan-900/20 via-violet-900/20 to-emerald-900/20 blur-3xl pointer-events-none rounded-full" />
-
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10 my-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Main Hero Content Column */}
+      {/* Main Hero Container */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-auto pt-6 pb-10 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left Column: Heading, Subtitle & Fast Actions */}
           <div className="lg:col-span-7 space-y-6 text-left">
-            {/* Status Pill */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs font-mono text-zinc-300 shadow-md">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>Available for Full-Stack & Gaming Tech Engineering</span>
-              <Sparkles className={`w-3.5 h-3.5 ${currentAccent.text}`} />
+            {/* Status Pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-[11px] font-mono tracking-wider text-zinc-300 uppercase shadow-sm">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
+                <span>OPEN TO COLLABS</span>
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-[11px] font-mono text-zinc-400">
+                <span>🎂 BORN:</span>
+                <span className="text-amber-400 font-semibold">{PERSONAL_INFO.born}</span>
+              </span>
             </div>
 
-            {/* Bold Headline */}
-            <div className="space-y-2">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-                Hi, I'm <span className={currentAccent.text}>Daksh Mathur</span>
+            {/* Top Category Tags */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-zinc-900/70 border border-zinc-800/80 text-xs font-mono text-zinc-400">
+              <span className={activeTheme.text}>• WEB APPS</span>
+              <span className="text-zinc-600">•</span>
+              <span className="text-emerald-400">AI SYSTEMS</span>
+              <span className="text-zinc-600">•</span>
+              <span className="text-rose-400">ROBOTICS</span>
+            </div>
+
+            {/* Main Typographic Display Name */}
+            <div className="space-y-1">
+              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.02]">
+                {PERSONAL_INFO.firstName}{' '}
+                <span className={`bg-gradient-to-r ${activeTheme.primary} bg-clip-text text-transparent`}>
+                  {PERSONAL_INFO.lastName}
+                </span>
               </h1>
-              <p className="text-xl sm:text-2xl font-semibold text-zinc-300 tracking-tight">
-                Full-Stack Software Engineer & Interactive Gaming Tech Developer
-              </p>
+              <div className="text-sm sm:text-base font-mono text-zinc-400 flex items-center gap-2">
+                <span className="text-zinc-600">//</span>
+                <span>{PERSONAL_INFO.role}</span>
+              </div>
             </div>
 
-            {/* Bio Paragraph */}
-            <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl font-normal">
-              {PERSONAL_INFO.shortBio}
+            {/* Subtitle */}
+            <p className="text-base sm:text-lg text-zinc-300 font-normal max-w-xl leading-relaxed">
+              {PERSONAL_INFO.subtitle}
             </p>
 
-            {/* Focus Pills */}
+            {/* Hero Pills */}
             <div className="flex flex-wrap gap-2 pt-1">
-              <span className="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 flex items-center gap-1.5">
-                <Code2 className={`w-3.5 h-3.5 ${currentAccent.text}`} /> Web Engineering
-              </span>
-              <span className="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 flex items-center gap-1.5">
-                <Gamepad2 className={`w-3.5 h-3.5 ${currentAccent.text}`} /> Interactive Gaming
-              </span>
-              <span className="px-3 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-300 flex items-center gap-1.5">
-                <Terminal className={`w-3.5 h-3.5 ${currentAccent.text}`} /> High-Perf Systems
-              </span>
+              {PERSONAL_INFO.heroPills.map((pill, idx) => (
+                <span
+                  key={idx}
+                  className="px-3 py-1 rounded-lg bg-zinc-900/80 border border-zinc-800 text-xs font-mono text-zinc-300 shadow-sm"
+                >
+                  {pill}
+                </span>
+              ))}
             </div>
 
             {/* Action Buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-              <a
-                href="#projects"
-                className={`px-6 py-3 rounded-xl font-semibold text-sm text-zinc-950 flex items-center gap-2 shadow-lg hover:brightness-110 transition-all ${currentAccent.bg}`}
-              >
-                <span>View Projects</span>
-                <ChevronRight className="w-4 h-4" />
-              </a>
-
-              <a
-                href="#contact"
-                className="px-6 py-3 rounded-xl font-semibold text-sm text-zinc-200 bg-zinc-900 border border-zinc-800 hover:border-zinc-700 hover:text-white transition-all flex items-center gap-2"
-              >
-                <span>Get in Touch</span>
-                <Mail className="w-4 h-4" />
-              </a>
-
+            <div className="flex flex-wrap items-center gap-3 pt-3">
               <button
-                onClick={onOpenResume}
-                className="px-5 py-3 rounded-xl font-mono text-xs font-medium text-zinc-300 bg-zinc-900/60 border border-zinc-800 hover:border-zinc-700 hover:text-white transition-all flex items-center gap-2"
+                id="hero-explore-projects-btn"
+                onClick={() => scrollTo('projects')}
+                className={`px-5 py-2.5 rounded-xl bg-gradient-to-r ${activeTheme.primary} text-zinc-950 font-mono text-xs font-bold shadow-lg shadow-black/40 hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 uppercase`}
               >
-                <FileText className="w-4 h-4" />
-                Resume
+                <span>EXPLORE 11 PROJECTS</span>
+                <ArrowDown className="w-3.5 h-3.5" />
               </button>
-            </div>
 
-            {/* Social Links Row */}
-            <div className="pt-6 border-t border-zinc-900 flex items-center gap-3">
-              <span className="text-xs font-mono text-zinc-500 uppercase tracking-wider mr-2">
-                Connect:
-              </span>
-              <a
-                href={PERSONAL_INFO.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="GitHub Profile"
-                className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
-                href={PERSONAL_INFO.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="LinkedIn Profile"
-                className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <a
-                href={PERSONAL_INFO.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Twitter/X Profile"
-                className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all"
-              >
-                <Twitter className="w-4 h-4" />
-              </a>
               <button
-                onClick={onCopyEmail}
-                title="Copy Email Address"
-                className="p-2.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition-all flex items-center gap-2 text-xs font-mono"
+                id="hero-open-vault-btn"
+                onClick={() => scrollTo('vault')}
+                className="px-4 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-zinc-700 text-zinc-200 font-mono text-xs hover:text-white transition-all flex items-center gap-2"
               >
-                <Mail className="w-4 h-4" />
-                <span className="hidden sm:inline">{PERSONAL_INFO.email}</span>
+                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <span>THE VAULT & PROMPTS</span>
+              </button>
+
+              <button
+                id="hero-resume-btn"
+                onClick={onOpenResume}
+                className="px-4 py-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-zinc-700 text-zinc-300 font-mono text-xs hover:text-white transition-all flex items-center gap-1.5"
+              >
+                <Code2 className="w-3.5 h-3.5 text-zinc-400" />
+                <span>RESUME</span>
               </button>
             </div>
           </div>
 
-          {/* Right Column: Dynamic Interactive Tech Card / Preview Matrix */}
-          <div className="lg:col-span-5 relative">
-            <div className={`p-1 rounded-2xl bg-gradient-to-b from-zinc-800 via-zinc-900 to-zinc-950 border border-zinc-800 shadow-2xl ${currentAccent.glow}`}>
-              <div className="bg-zinc-950 rounded-xl p-6 space-y-6">
-                {/* Code Terminal Header */}
-                <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                    <div className="w-3 h-3 rounded-full bg-green-500/80" />
-                    <span className="text-xs font-mono text-zinc-400 ml-2">
-                      daksh_mathur.ts
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">
-                    v2.5.0
+          {/* Right Column: Interactive Code Terminal & System Monitor */}
+          <div className="lg:col-span-5 w-full">
+            <div className="rounded-2xl bg-zinc-950/90 border border-zinc-800/90 shadow-2xl overflow-hidden backdrop-blur-md">
+              {/* Window Header */}
+              <div className="px-4 py-3 bg-zinc-900/90 border-b border-zinc-800/80 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-rose-500/80" />
+                  <div className="w-3 h-3 rounded-full bg-amber-500/80" />
+                  <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
+                  <span className="ml-2 font-mono text-xs text-zinc-400">
+                    daksh_mathur.ts
                   </span>
                 </div>
 
-                {/* Simulated TS Code Block */}
-                <div className="font-mono text-xs space-y-2 text-zinc-300 leading-relaxed overflow-x-auto">
-                  <div className="text-zinc-500">// Personal Specs & Stack</div>
-                  <div>
-                    <span className="text-purple-400">const</span> engineer = {'{'}
-                  </div>
-                  <div className="pl-4">
-                    name: <span className="text-emerald-300">'Daksh Mathur'</span>,
-                  </div>
-                  <div className="pl-4">
-                    email: <span className="text-cyan-300">'{PERSONAL_INFO.email}'</span>,
-                  </div>
-                  <div className="pl-4">
-                    architecture: [<span className="text-amber-300">'Full-Stack'</span>, <span className="text-amber-300">'WebGL'</span>],
-                  </div>
-                  <div className="pl-4">
-                    primaryStack: [<span className="text-cyan-300">'React'</span>, <span className="text-cyan-300">'TypeScript'</span>, <span className="text-cyan-300">'Node.js'</span>, <span className="text-cyan-300">'Canvas'</span>],
-                  </div>
-                  <div className="pl-4">
-                    openToRoles: <span className="text-emerald-400">true</span>,
-                  </div>
-                  <div>{'};'}</div>
-                  <div className="pt-2 text-zinc-500">// Ready to build scalable digital products</div>
-                  <div className="flex items-center gap-1.5 text-zinc-100">
-                    <span className={currentAccent.text}>$</span> daksh.compileAndLaunch()
-                    <span className="w-2 h-4 bg-zinc-200 animate-pulse inline-block" />
-                  </div>
-                </div>
-
-                {/* Quick Interactive Performance Stats */}
-                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-900">
-                  <div className="p-2.5 rounded-lg bg-zinc-900/80 border border-zinc-800 text-center">
-                    <div className="text-lg font-bold text-white font-mono">100%</div>
-                    <div className="text-[10px] font-mono text-zinc-400 uppercase">Type Safety</div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-zinc-900/80 border border-zinc-800 text-center">
-                    <div className={`text-lg font-bold font-mono ${currentAccent.text}`}>60 FPS</div>
-                    <div className="text-[10px] font-mono text-zinc-400 uppercase">Canvas Engine</div>
-                  </div>
-                  <div className="p-2.5 rounded-lg bg-zinc-900/80 border border-zinc-800 text-center">
-                    <div className="text-lg font-bold text-white font-mono">10+</div>
-                    <div className="text-[10px] font-mono text-zinc-400 uppercase">Top Projects</div>
-                  </div>
+                {/* Terminal Tabs */}
+                <div className="flex items-center gap-1 bg-zinc-950/70 p-1 rounded-lg border border-zinc-800 font-mono text-[11px]">
+                  <button
+                    onClick={() => setActiveTab('profile')}
+                    className={`px-2 py-0.5 rounded ${
+                      activeTab === 'profile'
+                        ? 'bg-zinc-800 text-white'
+                        : 'text-zinc-500 hover:text-zinc-300'
+                    }`}
+                  >
+                    Profile
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('interactive')}
+                    className={`px-2 py-0.5 rounded ${
+                      activeTab === 'interactive'
+                        ? 'bg-zinc-800 text-white'
+                        : 'text-zinc-500 hover:text-zinc-300'
+                    }`}
+                  >
+                    CLI
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('stats')}
+                    className={`px-2 py-0.5 rounded ${
+                      activeTab === 'stats'
+                        ? 'bg-zinc-800 text-white'
+                        : 'text-zinc-500 hover:text-zinc-300'
+                    }`}
+                  >
+                    Stats
+                  </button>
                 </div>
               </div>
+
+              {/* Tab 1: TypeScript Profile Code */}
+              {activeTab === 'profile' && (
+                <div className="p-5 font-mono text-xs text-zinc-300 leading-relaxed overflow-x-auto">
+                  <div className="text-zinc-500">// Personal specifications object</div>
+                  <div className="text-purple-400">
+                    <span className="text-blue-400">export const</span> developer = {'{'}
+                  </div>
+                  <div className="pl-4 space-y-1">
+                    <div>
+                      <span className="text-zinc-400">name:</span>{' '}
+                      <span className="text-emerald-400">"{PERSONAL_INFO.name}"</span>,
+                    </div>
+                    <div>
+                      <span className="text-zinc-400">born:</span>{' '}
+                      <span className="text-amber-400">"{PERSONAL_INFO.born}"</span>,
+                    </div>
+                    <div>
+                      <span className="text-zinc-400">email:</span>{' '}
+                      <span className="text-cyan-400">"{PERSONAL_INFO.email}"</span>,
+                    </div>
+                    <div>
+                      <span className="text-zinc-400">focus:</span>{' '}
+                      <span className="text-yellow-300">"{PERSONAL_INFO.focus}"</span>,
+                    </div>
+                    <div>
+                      <span className="text-zinc-400">status:</span>{' '}
+                      <span className="text-emerald-400">"{PERSONAL_INFO.status}"</span>,
+                    </div>
+                    <div>
+                      <span className="text-zinc-400">coreStrengths:</span> [
+                    </div>
+                    <div className="pl-4 text-zinc-400">
+                      'AI Workflows', 'Full Stack', 'ESP32 Hardware', 'Rapid Learning'
+                    </div>
+                    <div>],</div>
+                    <div>
+                      <span className="text-zinc-400">hardware:</span> [
+                    </div>
+                    <div className="pl-4 text-zinc-400">
+                      '4DOF Arm Controller', 'Smart IoT Telemetry Hub'
+                    </div>
+                    <div>],</div>
+                  </div>
+                  <div className="text-purple-400">{'}'};</div>
+
+                  <div className="mt-4 pt-3 border-t border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500">
+                    <span>STATUS: 🟢 COMPILED</span>
+                    <span className="text-zinc-400">TS 5.4 • React 18</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Tab 2: Interactive Terminal CLI */}
+              {activeTab === 'interactive' && (
+                <div className="p-4 font-mono text-xs space-y-3">
+                  <div className="h-44 overflow-y-auto space-y-1.5 p-2.5 rounded-lg bg-zinc-950 border border-zinc-900 text-zinc-300">
+                    {commandLogs.map((log, idx) => (
+                      <div key={idx} className={log.startsWith('$') ? 'text-cyan-400 font-bold' : 'text-zinc-400'}>
+                        {log}
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Preset command quick buttons */}
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    <button
+                      onClick={() => handleRunCommand('getStack()')}
+                      className="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] text-zinc-300"
+                    >
+                      getStack()
+                    </button>
+                    <button
+                      onClick={() => handleRunCommand('getProjects()')}
+                      className="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] text-zinc-300"
+                    >
+                      getProjects()
+                    </button>
+                    <button
+                      onClick={() => handleRunCommand('playMusic()')}
+                      className="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] text-zinc-300"
+                    >
+                      playMusic()
+                    </button>
+                    <button
+                      onClick={() => handleRunCommand('contact()')}
+                      className="px-2 py-1 rounded bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[10px] text-zinc-300"
+                    >
+                      contact()
+                    </button>
+                  </div>
+
+                  {/* Input form */}
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleRunCommand(commandInput);
+                    }}
+                    className="flex items-center gap-2 pt-1"
+                  >
+                    <span className="text-emerald-400 font-bold">$</span>
+                    <input
+                      type="text"
+                      value={commandInput}
+                      onChange={(e) => setCommandInput(e.target.value)}
+                      placeholder="Type a command or help..."
+                      className="w-full bg-transparent text-white font-mono text-xs outline-none border-b border-zinc-800 focus:border-cyan-400 py-1"
+                    />
+                    <button
+                      type="submit"
+                      className="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300"
+                    >
+                      <Play className="w-3 h-3" />
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {/* Tab 3: Quick Stats */}
+              {activeTab === 'stats' && (
+                <div className="p-5 font-mono text-xs space-y-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800">
+                      <div className="text-zinc-500 text-[11px]">PROJECTS BUILT</div>
+                      <div className="text-2xl font-bold text-white mt-1">11</div>
+                      <div className="text-[10px] text-emerald-400">All Live Ready</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800">
+                      <div className="text-zinc-500 text-[11px]">HARDWARE & IOT</div>
+                      <div className="text-2xl font-bold text-cyan-400 mt-1">ESP32</div>
+                      <div className="text-[10px] text-zinc-400">4DOF Servo Arm</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800">
+                      <div className="text-zinc-500 text-[11px]">PROMPTS VAULT</div>
+                      <div className="text-2xl font-bold text-amber-400 mt-1">7 Stashes</div>
+                      <div className="text-[10px] text-zinc-400">Tested & Curated</div>
+                    </div>
+                    <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800">
+                      <div className="text-zinc-500 text-[11px]">AI SYSTEMS</div>
+                      <div className="text-2xl font-bold text-rose-400 mt-1">Multi-Agent</div>
+                      <div className="text-[10px] text-zinc-400">LLM Integration</div>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-zinc-900/30 border border-zinc-800/80 text-zinc-400 text-[11px]">
+                    💡 Continuous learner combining modern web engineering, AI orchestration, and microcontroller hardware.
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Scroll Indicator */}
-        <div className="mt-16 text-center flex flex-col items-center justify-center gap-2 text-zinc-500">
-          <a
-            href="#about"
-            className="flex flex-col items-center gap-1 text-xs font-mono hover:text-zinc-300 transition-colors group"
+      {/* Bottom Status Bar */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="pt-6 border-t border-zinc-900 flex items-center justify-between text-xs font-mono text-zinc-500">
+          <button
+            onClick={() => scrollTo('who-am-i')}
+            className="flex items-center gap-2 text-zinc-400 hover:text-zinc-200 transition-colors uppercase tracking-wider"
           >
-            <span>SCROLL TO EXPLORE</span>
-            <ArrowDown className="w-4 h-4 animate-bounce group-hover:text-white" />
-          </a>
+            <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+            <span>SCROLL DOWN // WHO AM I</span>
+          </button>
+
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline text-zinc-600">// HOSTED & LIVE</span>
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-900/80 border border-zinc-800 text-zinc-400">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span>ONLINE</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

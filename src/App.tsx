@@ -1,107 +1,106 @@
-import React, { useState, useEffect } from 'react';
-import { AccentColor } from './types';
-import { PERSONAL_INFO } from './data/portfolioData';
+import React, { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
+import { TechExplorationsSection } from './components/TechExplorationsSection';
 import { ProjectsSection } from './components/ProjectsSection';
-import { GameTechDemo } from './components/GameTechDemo';
-import { SkillsExperience } from './components/SkillsExperience';
+import { RoboticsSection } from './components/RoboticsSection';
+import { LearningAndMusicSection } from './components/LearningAndMusicSection';
+import { AIExplorerSection } from './components/AIExplorerSection';
+import { VaultSection } from './components/VaultSection';
 import { ContactSection } from './components/ContactSection';
-import { Footer } from './components/Footer';
 import { ResumeModal } from './components/ResumeModal';
 import { Toast } from './components/Toast';
+import { ThemeAccentKey } from './types';
 
 export default function App() {
-  const [accent, setAccent] = useState<AccentColor>('cyan');
-  const [resumeOpen, setResumeOpen] = useState(false);
+  const [currentTheme, setCurrentTheme] = useState<ThemeAccentKey>('cyan');
+  const [isPlayingMusic, setIsPlayingMusic] = useState<boolean>(false);
+  const [isResumeOpen, setIsResumeOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState<string>('about');
 
-  // Copy email utility
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(PERSONAL_INFO.email);
-    setToastMessage(`Copied ${PERSONAL_INFO.email} to clipboard!`);
+  const handleShowToast = (msg: string) => {
+    setToastMessage(msg);
   };
 
-  // Section observer for active scroll tracking
-  useEffect(() => {
-    const handleScroll = () => {
-      const sections = ['about', 'projects', 'demo-game', 'skills', 'contact'];
-      const scrollPos = window.scrollY + 200;
-
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(section.replace('-', ''));
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans selection:bg-cyan-500 selection:text-zinc-950 antialiased">
-      {/* Navbar */}
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans selection:bg-cyan-500 selection:text-black antialiased">
+      {/* 00 - Navigation Bar with Theme, Music, Resume, and Quick Contact */}
       <Navbar
-        accent={accent}
-        setAccent={setAccent}
-        onOpenResume={() => setResumeOpen(true)}
-        activeSection={activeSection}
+        currentTheme={currentTheme}
+        setCurrentTheme={setCurrentTheme}
+        isPlayingMusic={isPlayingMusic}
+        setIsPlayingMusic={setIsPlayingMusic}
+        onOpenResume={() => setIsResumeOpen(true)}
+        onShowToast={handleShowToast}
       />
 
-      {/* Hero Section */}
+      {/* Hero Section with Interactive Developer CLI & Specs */}
       <HeroSection
-        accent={accent}
-        onOpenResume={() => setResumeOpen(true)}
-        onCopyEmail={handleCopyEmail}
+        currentTheme={currentTheme}
+        isPlayingMusic={isPlayingMusic}
+        setIsPlayingMusic={setIsPlayingMusic}
+        onOpenResume={() => setIsResumeOpen(true)}
+        onShowToast={handleShowToast}
       />
 
-      {/* About Section */}
-      <AboutSection accent={accent} onCopyEmail={handleCopyEmail} />
+      {/* 01 - Who Am I: The Basics, No Fluff */}
+      <AboutSection
+        currentTheme={currentTheme}
+        onShowToast={handleShowToast}
+      />
 
-      {/* Featured Projects Section */}
-      <ProjectsSection accent={accent} />
+      {/* 02 - Tech I've Touched: My Stack & Explorations */}
+      <TechExplorationsSection
+        currentTheme={currentTheme}
+      />
 
-      {/* Interactive Gaming Tech Demo */}
-      <GameTechDemo accent={accent} />
+      {/* 03 - Things I've Built: 11 Projects */}
+      <ProjectsSection
+        currentTheme={currentTheme}
+        onShowToast={handleShowToast}
+      />
 
-      {/* Skills & Experience Timeline */}
-      <SkillsExperience accent={accent} />
+      {/* 04 - Hardware & IoT: ESP32 & Robotics with Live Simulator */}
+      <RoboticsSection
+        currentTheme={currentTheme}
+        onShowToast={handleShowToast}
+      />
 
-      {/* Contact Section */}
+      {/* 05 & 06 - Always Growing (Currently Learning) & Sound/Focus (Music & Rhythm) */}
+      <LearningAndMusicSection
+        currentTheme={currentTheme}
+        isPlayingMusic={isPlayingMusic}
+        setIsPlayingMusic={setIsPlayingMusic}
+        onShowToast={handleShowToast}
+      />
+
+      {/* 07 - Deep in the Rabbit Hole: AI Explorer */}
+      <AIExplorerSection
+        currentTheme={currentTheme}
+      />
+
+      {/* 08 - A Gift from Daksh: The Vault & Prompt Blueprints */}
+      <VaultSection
+        currentTheme={currentTheme}
+        onShowToast={handleShowToast}
+      />
+
+      {/* 09 - Let's Connect: Say Hello */}
       <ContactSection
-        accent={accent}
-        onCopyEmail={handleCopyEmail}
-        onShowToast={(msg) => setToastMessage(msg)}
-        onOpenResume={() => setResumeOpen(true)}
+        currentTheme={currentTheme}
+        onShowToast={handleShowToast}
       />
 
-      {/* Footer */}
-      <Footer accent={accent} onCopyEmail={handleCopyEmail} />
-
-      {/* Resume Modal */}
-      {resumeOpen && (
-        <ResumeModal
-          accent={accent}
-          onClose={() => setResumeOpen(false)}
-          onShowToast={(msg) => setToastMessage(msg)}
-        />
-      )}
-
-      {/* Toast Notification */}
-      <Toast
-        message={toastMessage}
-        accent={accent}
-        onClose={() => setToastMessage(null)}
+      {/* Interactive Resume Modal */}
+      <ResumeModal
+        isOpen={isResumeOpen}
+        onClose={() => setIsResumeOpen(false)}
+        onShowToast={handleShowToast}
       />
+
+      {/* System Toast Notification */}
+      <Toast message={toastMessage} onClose={() => setToastMessage(null)} />
     </div>
   );
 }

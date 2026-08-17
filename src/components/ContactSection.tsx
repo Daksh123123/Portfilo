@@ -1,281 +1,204 @@
 import React, { useState } from 'react';
-import { AccentColor, ContactMessage } from '../types';
-import { ACCENT_CONFIGS } from '../utils/themeUtils';
-import { PERSONAL_INFO } from '../data/portfolioData';
-import {
-  Mail,
-  Send,
-  Copy,
-  Check,
-  Github,
-  Linkedin,
-  Twitter,
-  Sparkles,
-  MessageSquare,
-  FileText,
-  Clock,
-  User,
-} from 'lucide-react';
+import { Mail, Copy, Check, Send, ArrowUp, Sparkles, Terminal } from 'lucide-react';
+import { PERSONAL_INFO } from '../data/dakshData';
+import { THEME_ACCENTS } from '../utils/themeUtils';
+import { ThemeAccentKey } from '../types';
 
 interface ContactSectionProps {
-  accent: AccentColor;
-  onCopyEmail: () => void;
+  currentTheme: ThemeAccentKey;
   onShowToast: (msg: string) => void;
-  onOpenResume: () => void;
 }
 
 export const ContactSection: React.FC<ContactSectionProps> = ({
-  accent,
-  onCopyEmail,
+  currentTheme,
   onShowToast,
-  onOpenResume,
 }) => {
-  const currentAccent = ACCENT_CONFIGS[accent];
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
+  const [copied, setCopied] = useState(false);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
+  const activeTheme = THEME_ACCENTS[currentTheme];
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [sentMessages, setSentMessages] = useState<ContactMessage[]>([]);
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText(PERSONAL_INFO.email);
+    setCopied(true);
+    onShowToast(`Copied ${PERSONAL_INFO.email} to clipboard!`);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.message) {
-      onShowToast('Please complete all required fields.');
+    if (!name.trim() || !message.trim()) {
+      onShowToast('Please provide your name and a brief message.');
       return;
     }
 
-    setIsSubmitting(true);
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+    const body = encodeURIComponent(`Hi Daksh,\n\n${message}\n\nFrom: ${name} (${email || 'No email provided'})`);
+    window.open(`mailto:${PERSONAL_INFO.email}?subject=${subject}&body=${body}`, '_blank');
+    onShowToast('Opened your mail client to send message to Daksh!');
+    setName('');
+    setEmail('');
+    setMessage('');
+  };
 
-    setTimeout(() => {
-      const newMessage: ContactMessage = {
-        id: Date.now().toString(),
-        name: formData.name,
-        email: formData.email,
-        subject: formData.subject || 'Portfolio Inquiry',
-        message: formData.message,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-
-      setSentMessages((prev) => [newMessage, ...prev]);
-      setFormData({ name: '', email: '', subject: '', message: '' });
-      setIsSubmitting(false);
-      onShowToast('Message dispatched! Daksh will respond shortly via email.');
-    }, 600);
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <section id="contact" className="py-20 bg-zinc-950 border-t border-zinc-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <section id="contact" className="py-20 sm:py-24 bg-zinc-950 border-t border-zinc-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="space-y-3 text-center sm:text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-400">
-            <Mail className={`w-3.5 h-3.5 ${currentAccent.text}`} />
-            <span>05 // CONTACT & COLLABORATION</span>
+        <div className="space-y-2 mb-12">
+          <div className="text-xs font-mono text-cyan-400 tracking-wider uppercase flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+            <span>09 — LET'S CONNECT</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Let's Build Something Impactful Together
+          <h2 className="text-4xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+            say hello,
+            <br />
+            <span className="text-yellow-400">don't be shy.</span>
           </h2>
-          <p className="text-zinc-400 max-w-2xl text-base">
-            Have a full-stack project, software engineering role, or gaming tech opportunity? Reach out directly or send a message below.
+          <p className="text-sm font-mono text-zinc-400">
+            // Open for collaborations, tech discussions, AI workflows & robotics
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Column: Direct Info & Mailto Options */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className={`p-6 sm:p-8 rounded-2xl bg-zinc-900/60 border border-zinc-800 shadow-xl space-y-6 ${currentAccent.glow}`}>
-              <div className="space-y-2">
-                <span className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
-                  Direct Email Address
-                </span>
-                <div className="flex items-center gap-2">
-                  <a
-                    href={`mailto:${PERSONAL_INFO.email}`}
-                    className="text-lg font-bold text-white hover:text-cyan-300 font-mono transition-colors break-all"
-                  >
-                    {PERSONAL_INFO.email}
-                  </a>
-                </div>
+        {/* 2-Column Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-16">
+          {/* Left Column: Direct Contact Details */}
+          <div className="lg:col-span-5 p-6 sm:p-7 rounded-2xl bg-zinc-900/40 border border-zinc-800/80 space-y-6 shadow-xl backdrop-blur-sm">
+            <div className="space-y-2">
+              <div className="font-mono text-xs text-zinc-500 uppercase tracking-wider">
+                DIRECT INBOX
               </div>
+              <h3 className="text-xl font-bold text-white tracking-tight">
+                Get in touch with Daksh
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-400 font-mono leading-relaxed">
+                Whether you have an interesting project, question about AI agents, or want to collaborate on hardware & web apps.
+              </p>
+            </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3">
-                <button
-                  onClick={onCopyEmail}
-                  className={`flex-1 py-3 px-4 rounded-xl font-mono text-xs font-semibold text-zinc-950 flex items-center justify-center gap-2 transition-all ${currentAccent.bg} hover:brightness-110 shadow-md`}
-                >
-                  <Copy className="w-4 h-4" />
-                  Copy Email Address
-                </button>
-
+            {/* Email Card with 1-click copy */}
+            <div className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
+              <div className="text-[11px] font-mono text-zinc-500 flex items-center justify-between">
+                <span>PRIMARY EMAIL</span>
+                <span className="text-emerald-400 font-semibold">ACTIVE</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
                 <a
-                  href={`mailto:${PERSONAL_INFO.email}?subject=Portfolio%20Inquiry%20for%20Daksh%20Mathur`}
-                  className="flex-1 py-3 px-4 rounded-xl font-mono text-xs font-semibold text-zinc-200 bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 flex items-center justify-center gap-2 transition-colors"
+                  href={`mailto:${PERSONAL_INFO.email}`}
+                  className="font-mono text-xs sm:text-sm text-cyan-400 hover:underline truncate font-semibold"
                 >
-                  <Send className="w-4 h-4" />
-                  Open Mail App
+                  {PERSONAL_INFO.email}
                 </a>
-              </div>
-
-              {/* Resume Download CTA */}
-              <div className="pt-4 border-t border-zinc-800 space-y-2">
-                <div className="text-xs font-mono text-zinc-400">Looking for Daksh's complete resume?</div>
                 <button
-                  onClick={onOpenResume}
-                  className="w-full py-2.5 px-4 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-xs font-mono font-medium text-zinc-200 flex items-center justify-center gap-2 transition-colors"
+                  onClick={handleCopyEmail}
+                  className="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 transition-colors flex-shrink-0"
+                  title="Copy Email"
                 >
-                  <FileText className={`w-4 h-4 ${currentAccent.text}`} />
-                  View & Download Resume PDF
+                  {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                 </button>
               </div>
+            </div>
 
-              {/* Social Links */}
-              <div className="pt-4 border-t border-zinc-800 space-y-3">
-                <span className="text-xs font-mono text-zinc-500 uppercase tracking-wider">
-                  Developer Profiles
-                </span>
-                <div className="flex items-center gap-3">
-                  <a
-                    href={PERSONAL_INFO.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-all flex items-center justify-center gap-2 text-xs font-mono"
-                  >
-                    <Github className="w-4 h-4" />
-                    GitHub
-                  </a>
-                  <a
-                    href={PERSONAL_INFO.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-all flex items-center justify-center gap-2 text-xs font-mono"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                    LinkedIn
-                  </a>
-                  <a
-                    href={PERSONAL_INFO.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 p-3 rounded-xl bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-all flex items-center justify-center gap-2 text-xs font-mono"
-                  >
-                    <Twitter className="w-4 h-4" />
-                    Twitter/X
-                  </a>
-                </div>
+            {/* Quick specifications checklist */}
+            <div className="p-4 rounded-xl bg-zinc-950/70 border border-zinc-800/70 font-mono text-xs text-zinc-400 space-y-2">
+              <div className="text-zinc-500">// SPECS SUMMARY</div>
+              <div className="flex items-center justify-between">
+                <span>Developer:</span>
+                <span className="text-zinc-200">Daksh Mathur</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Born:</span>
+                <span className="text-amber-400">{PERSONAL_INFO.born}</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span>Status:</span>
+                <span className="text-emerald-400">{PERSONAL_INFO.status}</span>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Contact Form & Message History */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="p-6 sm:p-8 rounded-2xl bg-zinc-900/50 border border-zinc-800 shadow-xl space-y-6">
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                <MessageSquare className={`w-5 h-5 ${currentAccent.text}`} />
-                Send a Direct Message
-              </h3>
+          {/* Right Column: Direct Message Form */}
+          <div className="lg:col-span-7 p-6 sm:p-7 rounded-2xl bg-zinc-900/30 border border-zinc-800/80 backdrop-blur-sm shadow-xl">
+            <form onSubmit={handleSendMessage} className="space-y-4 font-mono text-xs">
+              <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
+                <span className="text-zinc-400 uppercase font-bold tracking-wider">// DISPATCH DIRECT MESSAGE</span>
+                <span className="text-zinc-500">RFC 5322 Mailto</span>
+              </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-zinc-400">Your Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="e.g. Alex Johnson"
-                      className="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-xs font-mono text-white focus:outline-none transition-colors"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-mono text-zinc-400">Your Email *</label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="alex@company.com"
-                      className="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-xs font-mono text-white focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono text-zinc-400">Subject / Topic</label>
+                  <label className="text-zinc-400 text-[11px] uppercase">Your Name *</label>
                   <input
                     type="text"
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    placeholder="e.g. Full-Stack Software Engineering Opportunity"
-                    className="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-xs font-mono text-white focus:outline-none transition-colors"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Alex Rivera"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-700 text-zinc-100 placeholder-zinc-600 outline-none"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono text-zinc-400">Message *</label>
-                  <textarea
-                    required
-                    rows={4}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Hello Daksh, I reviewed your portfolio and would love to discuss..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-600 text-xs font-mono text-white focus:outline-none transition-colors resize-none"
+                  <label className="text-zinc-400 text-[11px] uppercase">Your Email (Optional)</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="e.g. alex@example.com"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-700 text-zinc-100 placeholder-zinc-600 outline-none"
                   />
                 </div>
+              </div>
 
+              <div className="space-y-1.5">
+                <label className="text-zinc-400 text-[11px] uppercase">Message Content *</label>
+                <textarea
+                  required
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share details about a project, ideas, or questions for Daksh..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 focus:border-zinc-700 text-zinc-100 placeholder-zinc-600 outline-none resize-none"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center justify-between">
+                <span className="text-[11px] text-zinc-500">// direct mail dispatch</span>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className={`w-full py-3.5 px-6 rounded-xl font-bold text-xs text-zinc-950 flex items-center justify-center gap-2 transition-all shadow-lg ${
-                    isSubmitting ? 'bg-zinc-700 cursor-not-allowed' : `${currentAccent.bg} hover:brightness-110`
-                  }`}
+                  className={`px-6 py-2.5 rounded-xl bg-gradient-to-r ${activeTheme.primary} text-zinc-950 font-bold tracking-wider hover:opacity-90 active:scale-95 transition-all flex items-center gap-2 uppercase`}
                 >
-                  {isSubmitting ? (
-                    <span>Sending Message...</span>
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4" />
-                      <span>Dispatch Message to dakshtechandgaming@gmail.com</span>
-                    </>
-                  )}
+                  <span>SEND TO DAKSH</span>
+                  <Send className="w-3.5 h-3.5" />
                 </button>
-              </form>
+              </div>
+            </form>
+          </div>
+        </div>
 
-              {/* Sent Messages Log */}
-              {sentMessages.length > 0 && (
-                <div className="pt-6 border-t border-zinc-800 space-y-3">
-                  <div className="text-xs font-mono text-zinc-400 flex items-center justify-between">
-                    <span>Sent Messages in Current Session ({sentMessages.length})</span>
-                    <span className="text-emerald-400 text-[10px]">Saved to Local State</span>
-                  </div>
-                  <div className="space-y-2 max-h-48 overflow-y-auto pr-1 scrollbar-thin">
-                    {sentMessages.map((msg) => (
-                      <div
-                        key={msg.id}
-                        className="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-mono space-y-1"
-                      >
-                        <div className="flex items-center justify-between text-zinc-300">
-                          <span className="font-bold">{msg.name} ({msg.email})</span>
-                          <span className="text-zinc-500 text-[10px] flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {msg.timestamp}
-                          </span>
-                        </div>
-                        <div className="text-zinc-400 text-[11px] font-semibold">{msg.subject}</div>
-                        <p className="text-zinc-400 text-[11px] line-clamp-2">{msg.message}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+        {/* Footer */}
+        <div className="pt-8 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-zinc-500">
+          <div className="flex items-center gap-2">
+            <span className="text-zinc-400 font-bold">Daksh Mathur</span>
+            <span>• Born 27 Jan 2012</span>
+            <span>• Builder & Developer</span>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <span>AI Systems • Web Apps • Robotics</span>
+            <button
+              onClick={scrollToTop}
+              className="p-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white transition-colors"
+              title="Scroll to top"
+            >
+              <ArrowUp className="w-4 h-4" />
+            </button>
           </div>
         </div>
       </div>

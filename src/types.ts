@@ -1,49 +1,66 @@
-export type AccentColor = 'cyan' | 'emerald' | 'violet' | 'amber';
-
-export interface Project {
-  id: string;
+export interface ProjectItem {
+  number: string;
   title: string;
-  tagline: string;
-  category: 'web' | 'gaming' | 'tools' | 'ai';
   description: string;
-  architectureHighlights: string[];
+  category: 'web' | 'utility' | 'brand' | 'all';
+  link: string;
   techStack: string[];
-  demoUrl: string;
-  githubUrl: string;
-  featured: boolean;
-  starsCount: number;
-  imageBgGradient: string;
-  iconName: string;
+  colorBorder?: string;
 }
 
-export interface Experience {
-  id: string;
-  role: string;
-  company: string;
-  period: string;
-  type: 'Work' | 'Education' | 'Project' | 'Achievement';
-  location: string;
-  description: string;
-  achievements: string[];
-  skillsUsed: string[];
-}
-
-export interface SkillCategory {
-  category: string;
+export interface CoreStrength {
   icon: string;
-  skills: { name: string; level: number; highlight?: boolean }[];
+  title: string;
+  description: string;
 }
 
-export interface ContactMessage {
-  id: string;
+export interface TechCategory {
+  categoryNumber: string;
+  title: string;
+  description: string;
+  iconType: string;
+  badges: string[];
+}
+
+export interface RoboticsProject {
+  title: string;
+  description: string;
+  icon: string;
+  tags: string[];
+  metrics?: { label: string; value: string }[];
+}
+
+export interface AITool {
   name: string;
-  email: string;
-  subject: string;
-  message: string;
-  timestamp: string;
+  subtitle: string;
+  iconName: string;
+  color: string;
+  tag: string;
 }
 
-export interface TerminalCommand {
-  command: string;
-  output: string | string[];
+export interface PromptItem {
+  id: string;
+  number: string;
+  title: string;
+  tags: string;
+  content: string;
+}
+
+export interface ResourceLink {
+  title: string;
+  description: string;
+  url: string;
+}
+
+export type ThemeAccentKey = 'emerald' | 'cyan' | 'violet' | 'amber' | 'rose';
+
+export interface ThemeAccent {
+  name: string;
+  key: ThemeAccentKey;
+  primary: string;
+  text: string;
+  border: string;
+  bgGlow: string;
+  badgeBg: string;
+  accentHex: string;
 }
